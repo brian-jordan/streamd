@@ -1,0 +1,22 @@
+[package]
+name = "streamd"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive", "env"] }
+clover-apis = { git = "ssh://git@github.com/brian-jordan/clover-apis.git", version = "0.1.0" }
+ctrlc = { version = "3.5.4", features = ["termination"] }
+gstreamer = "0.25"
+# appsrc leaky-type
+gstreamer-app = { version = "0.25", features = ["v1_20"] }
+gstreamer-video = "0.25"
+libc = "0.2.192"
+prost = "0.14"
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+zenoh = { version = "1.10", features = ["shared-memory", "unstable"] }
+
+[dev-dependencies]
+rand = "0.9"
