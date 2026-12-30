@@ -11,7 +11,7 @@ use zenoh::Wait;
 use zenoh::qos::CongestionControl;
 use zenoh::shm::{GarbageCollect, ShmProviderBuilder};
 
-use streamd::{FULL_FRAME_KEY, clock};
+use streamd::{FULL_FRAME_KEY, clock, zenoh_config};
 
 #[derive(Debug, Parser)]
 struct Args {
@@ -34,12 +34,7 @@ fn main() -> Result<()> {
     let stride = args.stride.unwrap_or(args.width) as usize;
     let size = stride * height * 3 / 2;
 
-    let mut config = zenoh::Config::default();
-    if let Some(namespace) = &args.namespace {
-        config
-            .insert_json5("namespace", &format!("{namespace:?}"))
-            .map_err(|e| anyhow!("{e}"))?;
-    }
+    let config = zenoh_config::load(zenoh_config::PUBLISHER, args.namespace.as_deref())?;
     let session = zenoh::open(config).wait().map_err(|e| anyhow!("{e}"))?;
     let provider = ShmProviderBuilder::default_backend(size * 8)
         .wait()

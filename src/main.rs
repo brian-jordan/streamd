@@ -8,9 +8,9 @@ use tracing::{info, warn};
 use zenoh::Wait;
 use zenoh::handlers::RingChannel;
 
-use streamd::FULL_FRAME_KEY;
 use streamd::encoder::{Encoder, H264Settings, Output, Pushed, rtsp_sink};
 use streamd::frame::{self, FrameFormat};
+use streamd::{FULL_FRAME_KEY, zenoh_config};
 
 const FRAME_TIMEOUT: Duration = Duration::from_secs(1);
 
@@ -78,12 +78,7 @@ fn main() -> Result<()> {
         },
     );
 
-    let mut config = zenoh::Config::default();
-    if let Some(namespace) = &args.namespace {
-        config
-            .insert_json5("namespace", &format!("{namespace:?}"))
-            .map_err(|e| anyhow!("setting Zenoh namespace {namespace:?}: {e}"))?;
-    }
+    let config = zenoh_config::load(zenoh_config::SUBSCRIBER, args.namespace.as_deref())?;
     let session = zenoh::open(config)
         .wait()
         .map_err(|e| anyhow!("opening Zenoh session: {e}"))?;
